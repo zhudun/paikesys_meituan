@@ -1,0 +1,92 @@
+<view class="container">
+  <!-- 未登录状态 -->
+  <view class="not-logged-in" wx:if="{{!hasLogin}}">
+    <view class="login-prompt">
+      <image class="logo" src="/images/logo.png" mode="aspectFit"></image>
+      <text class="title">智能排课系统</text>
+      <text class="subtitle">查看课程表，接收通知提醒</text>
+      <button class="login-btn" open-type="getUserInfo" bindgetuserinfo="handleLogin">
+        微信登录
+      </button>
+    </view>
+  </view>
+
+  <!-- 已登录状态 -->
+  <view class="logged-in" wx:else>
+    <!-- 用户信息头部 -->
+    <view class="user-header">
+      <view class="user-info">
+        <image class="avatar" src="{{userInfo.avatar || '/images/default-avatar.png'}}" mode="aspectFill"></image>
+        <view class="user-details">
+          <text class="username">{{userInfo.real_name}}</text>
+          <text class="user-type">{{userInfo.user_type === 'student' ? '学生' : '教师'}}</text>
+        </view>
+      </view>
+      <view class="actions">
+        <button class="action-btn" bindtap="viewNotifications">
+          <text class="icon">🔔</text>
+          通知
+        </button>
+        <button class="action-btn" bindtap="viewProfile">
+          <text class="icon">👤</text>
+          我的
+        </button>
+      </view>
+    </view>
+
+    <!-- 功能入口 -->
+    <view class="features">
+      <view class="feature-card" bindtap="viewFullSchedule">
+        <text class="feature-icon">📅</text>
+        <text class="feature-title">完整课表</text>
+        <text class="feature-desc">查看详细课程安排</text>
+      </view>
+      <view class="feature-card" bindtap="viewNotifications">
+        <text class="feature-icon">📢</text>
+        <text class="feature-title">通知消息</text>
+        <text class="feature-desc">接收重要通知提醒</text>
+      </view>
+    </view>
+
+    <!-- 本周课表预览 -->
+    <view class="schedule-preview">
+      <view class="section-header">
+        <text class="section-title">本周课表</text>
+        <text class="week-info">第{{currentWeek}}周</text>
+      </view>
+      
+      <view class="schedule-container">
+        <view class="time-header">
+          <view class="day-header"></view>
+          <view class="time-header-cell">08:00-08:45</view>
+          <view class="time-header-cell">08:55-09:40</view>
+          <view class="time-header-cell">10:00-10:45</view>
+          <view class="time-header-cell">14:00-14:45</view>
+          <view class="time-header-cell">14:55-15:40</view>
+          <view class="time-header-cell">16:00-16:45</view>
+        </view>
+
+        <scroll-view class="schedule-content" scroll-x>
+          <view class="schedule-table">
+            <view class="day-row" wx:for="{{weekSchedule}}" wx:key="dayNum">
+              <view class="day-cell">{{item.day}}</view>
+              <view class="course-cell" wx:for="{{item.courses}}" wx:key="slotNum" wx:for-item="course" bindtap="viewCourseDetail" data-course="{{course.courses}}">
+                <view class="course-content" wx:if="{{course.courses.length > 0}}">
+                  <text class="course-name">{{course.courses[0].name}}</text>
+                  <text class="course-room">{{course.courses[0].classroom}}</text>
+                </view>
+                <view class="empty-cell" wx:else></view>
+              </view>
+            </view>
+          </view>
+        </scroll-view>
+      </view>
+    </view>
+
+    <!-- 加载状态 -->
+    <view class="loading-overlay" wx:if="{{loading}}">
+      <view class="loading-spinner"></view>
+      <text class="loading-text">加载中...</text>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,83 @@
+version: '3.8'
+
+services:
+  # MySQL 数据库
+  mysql:
+    image: mysql:8.0
+    container_name: schedule_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: 123456
+      MYSQL_DATABASE: schedule_system
+      MYSQL_USER: schedule_user
+      MYSQL_PASSWORD: schedule_pass
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - schedule_network
+
+  # Redis 缓存
+  redis:
+    image: redis:7-alpine
+    container_name: schedule_redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - schedule_network
+
+  # 后端 API
+  backend:
+    build:
+      context: .
+      target: backend
+    container_name: schedule_backend
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: schedule_system
+      DB_USER: schedule_user
+      DB_PASSWORD: schedule_pass
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      JWT_SECRET: your-super-secret-jwt-key-change-this
+    ports:
+      - "3000:3000"
+    depends_on:
+      - mysql
+      - redis
+    networks:
+      - schedule_network
+    volumes:
+      - ./uploads:/app/uploads
+      - ./logs:/app/logs
+
+  # 前端 + Nginx
+  frontend:
+    build:
+      context: .
+      target: frontend-build
+    container_name: schedule_frontend
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - schedule_network
+
+volumes:
+  mysql_data:
+  redis_data:
+
+networks:
+  schedule_network:
+    driver: bridge

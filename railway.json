@@ -1,0 +1,20 @@
+{
+  "build": {
+    "builder": "NIXPACKS"
+  },
+  "deploy": {
+    "startCommand": "npm install && npm start",
+    "healthcheckPath": "/health"
+  },
+  "env": {
+    "NODE_ENV": "production",
+    "PORT": "$PORT",
+    "DB_HOST": "$MYSQLHOST",
+    "DB_PORT": "$MYSQLPORT",
+    "DB_NAME": "$MYSQLDATABASE",
+    "DB_USER": "$MYSQLUSER",
+    "DB_PASSWORD": "$MYSQLPASSWORD",
+    "JWT_SECRET": "$JWT_SECRET",
+    "REDIS_URL": "$REDIS_URL"
+  }
+}
